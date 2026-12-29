@@ -51,12 +51,22 @@ export const calculateTotals = (rounds: Round[]): [number, number] => {
   return totals;
 };
 
-/** Returns the winning team, or null while the game is still going. */
-export const findWinner = (scores: [number, number]): TeamId | null => {
-  // If both teams reach 500 in the same round, the first team wins.
-  if (scores[0] >= WINNING_SCORE) return 0;
-  if (scores[1] >= WINNING_SCORE) return 1;
-  if (scores[0] <= -WINNING_SCORE) return 1;
-  if (scores[1] <= -WINNING_SCORE) return 0;
+/**
+ * Returns the winning team, or null while the game is still going.
+ *
+ * A team must make its own bid to win. Points earned while the other team bids
+ * can take it past 500, but do not end the game.
+ */
+export const findWinner = (rounds: Round[]): TeamId | null => {
+  const totals: [number, number] = [0, 0];
+  for (const { bid } of rounds) {
+    const [bidding, opposition] = calculateRoundScore(bid);
+    const other = otherTeam(bid.teamId);
+    totals[bid.teamId] += bidding;
+    totals[other] += opposition;
+
+    if (bidding > 0 && totals[bid.teamId] >= WINNING_SCORE) return bid.teamId;
+    if (totals[bid.teamId] <= -WINNING_SCORE) return other;
+  }
   return null;
 };

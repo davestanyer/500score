@@ -26,8 +26,9 @@ export default function App() {
     canRedo,
   } = useGame();
 
-  const scores = calculateTotals(game?.rounds ?? []);
-  const winner = findWinner(scores);
+  const rounds = game?.rounds ?? [];
+  const scores = calculateTotals(rounds);
+  const winner = findWinner(rounds);
 
   return (
     <div className="min-h-dvh bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100">

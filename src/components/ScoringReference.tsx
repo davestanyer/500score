@@ -63,6 +63,9 @@ export default function ScoringReference() {
           Non-bidding team earns {OPPOSITION_TRICK_POINTS} points per trick won,
           except in a Misere.
         </li>
+        <li>
+          To win, a team must make its own bid and have 500 points or more.
+        </li>
       </ul>
 
       <div className="mt-4 space-y-3">

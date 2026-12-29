@@ -26,7 +26,7 @@ This is a React + TypeScript card game scoring application for the "500" card ga
 **Game Flow:**
 1. Player setup (two teams of 2 or 3 players)
 2. Round-based bidding and scoring
-3. Game ends when team reaches 500 points or goes to -500
+3. Game ends when a team makes its own bid and has 500 points or more, or goes to -500. Points earned while the other team bids never win the game
 4. State persists in localStorage with schema versioning
 
 **Key Components:**
