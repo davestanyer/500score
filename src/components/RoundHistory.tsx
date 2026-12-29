@@ -1,6 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { Edit, Trash2 } from 'lucide-react';
-import { TRICKS_PER_ROUND } from '../constants/scoring';
+import { SUIT_NAMES, TRICKS_PER_ROUND } from '../constants/scoring';
 import { Bid, Round, Team } from '../types/game';
 import { calculateRoundScore, otherTeam, teamName } from '../utils/scoring';
 import EditRoundModal from './EditRoundModal';
@@ -47,7 +47,7 @@ export default function RoundHistory({
                 <div className="grid grid-cols-2 gap-4">
                   <TeamResult team={teams[bid.teamId]} score={biddingScore}>
                     <p>
-                      Bid: {bid.level} {bid.suit}
+                      Bid: {bid.level} {SUIT_NAMES[bid.suit]}
                     </p>
                     <p>Tricks: {bid.tricksWon}</p>
                   </TeamResult>

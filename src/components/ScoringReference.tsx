@@ -25,7 +25,7 @@ export default function ScoringReference() {
                 key={suit}
                 scope="col"
                 aria-label={SUIT_NAMES[suit]}
-                className="p-2 dark:drop-shadow-[0_0_2px_white] sm:px-4 sm:py-3"
+                className={`p-2 sm:px-4 sm:py-3 ${suit === 'No-Trump' ? '' : 'dark:drop-shadow-[0_0_2px_white]'}`}
               >
                 {suit === 'No-Trump' ? 'NT' : suit}
               </th>

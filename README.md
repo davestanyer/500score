@@ -5,13 +5,13 @@
 ### *Professional Card Game Scoring Application*
 
 [![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=white)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.2.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4.1-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.1-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
 *A sleek, modern React application for tracking scores in the classic 500 card game. Built with TypeScript, featuring persistent game state, comprehensive rule references, and a beautiful responsive design.*
 
-[🚀 Live Demo](#) | [📖 Documentation](#features) | [🤝 Contributing](#contributing)
+[📖 Documentation](#features) | [🤝 Contributing](#contributing)
 
 ---
 
@@ -68,8 +68,8 @@
 ## 🚀 Quick Start
 
 ### Prerequisites
-- **Node.js** 16.0+ 
-- **pnpm** (recommended) or npm
+- **Node.js** 18+
+- **pnpm**
 
 ### Installation
 
@@ -155,7 +155,7 @@ pnpm preview
 - **Frontend**: React 18 + TypeScript
 - **Styling**: Tailwind CSS with custom design system
 - **Build Tool**: Vite
-- **State Management**: React Hooks + Context API
+- **State Management**: React hooks (`useGame`)
 - **Storage**: Browser localStorage with schema versioning
 - **Icons**: Lucide React + Custom emoji system
 
@@ -163,10 +163,11 @@ pnpm preview
 ```
 src/
 ├── components/          # React components
-│   ├── BidInput.tsx    # Bidding interface
+│   ├── BidForm.tsx     # Bid form for new and edited rounds
 │   ├── Scoreboard.tsx  # Score display
 │   ├── RoundHistory.tsx # Game history
 │   └── ...
+├── hooks/              # Game state, undo and saving; dark mode
 ├── types/              # TypeScript definitions
 ├── utils/              # Business logic & utilities
 ├── constants/          # Game constants & configuration
@@ -178,7 +179,6 @@ src/
 - **Custom Hooks**: Business logic separation
 - **Type Safety**: Comprehensive TypeScript coverage
 - **Responsive Design**: Mobile-first approach
-- **Progressive Enhancement**: Works without JavaScript for basic features
 
 ---
 
@@ -192,6 +192,7 @@ src/
 | `pnpm build` | Build for production |
 | `pnpm preview` | Preview production build |
 | `pnpm lint` | Run ESLint |
+| `pnpm test` | Run the tests |
 | `pnpm typecheck` | Run TypeScript checks |
 | `pnpm format` | Format code with Prettier |
 
@@ -214,7 +215,6 @@ src/
 - **Design System**: Consistent color palette and spacing
 - **Responsive**: Mobile-first breakpoints
 - **Accessibility**: ARIA labels and keyboard navigation
-- **Performance**: Lazy loading and code splitting
 - **Dark Mode**: Full theme support
 
 </details>
@@ -237,9 +237,8 @@ src/
 - [x] **Touch-friendly interface** - Improved button sizing and touch targets
 
 ### 🚧 In Progress
-- [ ] Enhanced error handling and validation
+- [x] Validation of saved and imported games
 - [ ] Performance optimizations (React.memo, useMemo)
-- [ ] Comprehensive test suite
 - [ ] Accessibility improvements (ARIA, keyboard nav)
 
 ### 🔮 Future Features
@@ -254,7 +253,7 @@ src/
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+We welcome contributions!
 
 ### Quick Contribution Guide
 
@@ -283,11 +282,6 @@ pnpm dev
 
 ---
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
 
 ## 👥 Contributors
 
