@@ -1,4 +1,3 @@
-import React from 'react';
 import { Level, Suit } from '../types/game';
 
 interface BidSelectorProps {

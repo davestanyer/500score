@@ -46,7 +46,7 @@ export default function GameExportImport({ teams, rounds, onImport }: GameExport
         } else {
           alert('Invalid game file format');
         }
-      } catch (error) {
+      } catch {
         alert('Error reading game file');
       }
     };

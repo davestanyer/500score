@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import ConfirmResetModal from "./ConfirmResetModal";
 import GameExportImport from "./GameExportImport";

@@ -26,7 +26,7 @@ export default function ScoringTable() {
             </tr>
           </thead>
           <tbody>
-            {LEVELS.map((level, levelIndex) => (
+            {LEVELS.map((level) => (
               <tr
                 key={level}
                 className="hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 transition-all duration-300"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import PlayerSetup from "./components/PlayerSetup";
 import Scoreboard from "./components/Scoreboard";
 import BidInput from "./components/BidInput";
@@ -8,7 +8,6 @@ import { Team, Round, Bid } from "./types/game";
 import { calculateRoundScore, isGameOver } from "./utils/scoring";
 import RoundHistory from "./components/RoundHistory";
 import RoundTimer from "./components/RoundTimer";
-import GameExportImport from "./components/GameExportImport";
 import { v4 as uuidv4 } from "uuid";
 
 // Assume these are the expected schema versions or some checksum
@@ -44,7 +43,7 @@ export default function App() {
           setRounds(savedRounds);
           setGameStarted(true);
 
-          const [isOver, winner] = isGameOver(savedTeams.map((t) => t.score));
+          const [isOver, winner] = isGameOver(savedTeams.map((t: Team) => t.score));
           setGameOver(isOver);
           setWinningTeam(winner);
         } else {

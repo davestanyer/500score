@@ -1,0 +1,6 @@
+# Marks this folder as its own pnpm root, so a pnpm-workspace.yaml in a parent
+# directory cannot capture installs.
+packages:
+  - .
+allowBuilds:
+  esbuild: true
