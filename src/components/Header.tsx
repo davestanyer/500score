@@ -1,111 +1,186 @@
-import { useState } from "react";
-import { Moon, Sun } from "lucide-react";
-import ConfirmResetModal from "./ConfirmResetModal";
-import GameExportImport from "./GameExportImport";
-import UndoRedo from "./UndoRedo";
-import { Team, Round } from "../types/game";
+import { ChangeEvent, useRef, useState } from 'react';
+import {
+  Download,
+  LucideIcon,
+  Moon,
+  Redo,
+  RotateCcw,
+  Sun,
+  Undo,
+  Upload,
+} from 'lucide-react';
+import { Game } from '../types/game';
+import { parseGame, serializeGame } from '../utils/gameData';
+import ConfirmResetModal from './ConfirmResetModal';
+import Button from './ui/Button';
 
 interface HeaderProps {
+  game: Game | null;
   darkMode: boolean;
-  setDarkMode: (value: boolean) => void;
-  gameStarted: boolean;
+  onToggleDarkMode: () => void;
   onReset: () => void;
-  teams?: Team[];
-  rounds?: Round[];
-  onGameImport?: (data: { teams: Team[]; rounds: Round[] }) => void;
-  onUndo?: () => void;
-  onRedo?: () => void;
-  canUndo?: boolean;
-  canRedo?: boolean;
+  onImport: (game: Game) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
+const downloadGame = (game: Game) => {
+  const url = URL.createObjectURL(
+    new Blob([serializeGame(game)], { type: 'application/json' })
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `500score-game-${new Date().toISOString().split('T')[0]}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
 export default function Header({
+  game,
   darkMode,
-  setDarkMode,
-  gameStarted,
+  onToggleDarkMode,
   onReset,
-  teams = [],
-  rounds = [],
-  onGameImport,
+  onImport,
   onUndo,
   onRedo,
-  canUndo = false,
-  canRedo = false,
+  canUndo,
+  canRedo,
 }: HeaderProps) {
   const [showResetModal, setShowResetModal] = useState(false);
+  const [importError, setImportError] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  const handleReset = () => {
-    setShowResetModal(true);
-  };
+  const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
 
-  const confirmReset = () => {
-    onReset();
-    setShowResetModal(false);
-  };
-
-  const cancelReset = () => {
-    setShowResetModal(false);
+    try {
+      const imported = parseGame(await file.text());
+      if (imported) onImport(imported);
+      setImportError(
+        imported ? '' : `"${file.name}" is not a valid 500Score game file.`
+      );
+    } catch {
+      setImportError(`Could not read the game file "${file.name}".`);
+    }
+    // Lets the same file be chosen again.
+    input.value = '';
   };
 
   return (
-    <div className="flex justify-between items-center mb-4 sm:mb-8 px-2">
-      <div className="flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="relative">
-            <div className="w-12 h-10 sm:w-16 sm:h-12 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-xl sm:rounded-2xl shadow-xl flex items-center justify-center">
-              <span className="text-lg sm:text-xl font-black text-white tracking-tighter">500</span>
-            </div>
-            <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full shadow-lg flex items-center justify-center animate-pulse">
-              <span className="text-xs font-bold text-white">🎯</span>
-            </div>
+    <header className="mb-4 sm:mb-8">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex items-center gap-3">
+          <div
+            aria-hidden="true"
+            className="flex h-11 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-lg font-black tracking-tighter text-white"
+          >
+            500
           </div>
           <div>
-            <h1 className={`text-xl sm:text-3xl font-black tracking-tight ${darkMode ? "text-white" : "bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent"}`}>
+            <h1 className="text-xl font-black tracking-tight sm:text-3xl">
               500Score
             </h1>
-            <p className={`text-xs font-medium hidden sm:block ${darkMode ? "text-gray-300" : "text-gray-500"}`}>
+            <p className="hidden text-xs font-medium text-gray-600 sm:block dark:text-gray-300">
               Card Game Scoring
             </p>
           </div>
         </div>
-        {gameStarted && (
-          <button
-            onClick={handleReset}
-            className="ml-2 sm:ml-6 text-xs sm:text-sm px-2 sm:px-4 py-1 sm:py-2 rounded-xl sm:rounded-2xl bg-gradient-to-r from-red-100 to-red-200 text-red-700 hover:from-red-200 hover:to-red-300 transition-all duration-300 font-medium shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95"
-          >
-            <span className="hidden sm:inline">Reset Game</span>
-            <span className="sm:hidden">Reset</span>
-          </button>
-        )}
-        {onGameImport && (
-          <GameExportImport 
-            teams={teams} 
-            rounds={rounds} 
-            onImport={onGameImport} 
+
+        <div className="order-last flex w-full gap-2 md:order-none md:w-auto">
+          {game && (
+            <>
+              <ToolbarButton
+                icon={Undo}
+                label="Undo"
+                onClick={onUndo}
+                disabled={!canUndo}
+              />
+              <ToolbarButton
+                icon={Redo}
+                label="Redo"
+                onClick={onRedo}
+                disabled={!canRedo}
+              />
+              <ToolbarButton
+                icon={Download}
+                label="Export"
+                onClick={() => downloadGame(game)}
+              />
+            </>
+          )}
+          <ToolbarButton
+            icon={Upload}
+            label="Import"
+            onClick={() => fileInput.current?.click()}
           />
-        )}
-        {gameStarted && onUndo && onRedo && (
-          <UndoRedo 
-            onUndo={onUndo}
-            onRedo={onRedo}
-            canUndo={canUndo}
-            canRedo={canRedo}
+          {game && (
+            <ToolbarButton
+              icon={RotateCcw}
+              label="Reset"
+              onClick={() => setShowResetModal(true)}
+            />
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json"
+            aria-label="Game file"
+            onChange={handleImport}
+            className="hidden"
           />
-        )}
-        {showResetModal && (
-          <ConfirmResetModal onConfirm={confirmReset} onCancel={cancelReset} />
-        )}
+        </div>
+
+        <Button
+          className="ml-auto"
+          aria-label={darkMode ? 'Use light mode' : 'Use dark mode'}
+          onClick={onToggleDarkMode}
+        >
+          {darkMode ? (
+            <Sun className="h-5 w-5" />
+          ) : (
+            <Moon className="h-5 w-5" />
+          )}
+        </Button>
       </div>
-      <button
-        onClick={() => setDarkMode(!darkMode)}
-        className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl transition-all duration-300 transform hover:scale-110 active:scale-95 shadow-lg ${
-          darkMode 
-            ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-amber-200" 
-            : "bg-gradient-to-br from-gray-700 to-gray-900 text-white shadow-gray-200"
-        }`}
-      >
-        {darkMode ? <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5" />}
-      </button>
-    </div>
+
+      {importError && (
+        <p
+          role="alert"
+          className="mt-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+        >
+          {importError}
+        </p>
+      )}
+
+      {showResetModal && (
+        <ConfirmResetModal
+          onConfirm={() => {
+            onReset();
+            setShowResetModal(false);
+          }}
+          onCancel={() => setShowResetModal(false)}
+        />
+      )}
+    </header>
+  );
+}
+
+interface ToolbarButtonProps {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+function ToolbarButton({ icon: Icon, label, ...props }: ToolbarButtonProps) {
+  return (
+    <Button aria-label={label} title={label} {...props}>
+      <Icon className="h-4 w-4" />
+      <span className="hidden sm:inline">{label}</span>
+    </Button>
   );
 }

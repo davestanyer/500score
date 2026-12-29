@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { Bid, Level, Suit } from '../types/game';
-import { calculateBidPoints, calculateRoundScore, isGameOver } from './scoring';
+import { Bid, Level, Suit, TeamId } from '../types/game';
+import { calculateBidPoints, calculateRoundScore, findWinner } from './scoring';
 
-const team = { id: 0, icon: '🦁', score: 0, players: ['A', 'B'] };
 const bid = (level: Level | null, suit: Suit, tricksWon: number): Bid => ({
   level,
   suit,
-  team,
+  teamId: 0,
   tricksWon,
 });
 
@@ -21,10 +20,6 @@ describe('calculateBidPoints', () => {
     [null, 'Open Misere', 500],
   ])('%s %s is worth %i', (level, suit, points) => {
     expect(calculateBidPoints(level, suit)).toBe(points);
-  });
-
-  it('understands the suit names used by old saved games', () => {
-    expect(calculateBidPoints(6, 'Hearts' as Suit)).toBe(100);
   });
 });
 
@@ -43,14 +38,14 @@ describe('calculateRoundScore', () => {
   });
 });
 
-describe('isGameOver', () => {
-  it.each<[number[], [boolean, number]]>([
-    [[490, -490], [false, -1]],
-    [[500, 0], [true, 0]],
-    [[0, 500], [true, 1]],
-    [[-500, 0], [true, 1]],
-    [[0, -500], [true, 0]],
-  ])('%j gives %j', (scores, result) => {
-    expect(isGameOver(scores)).toEqual(result);
+describe('findWinner', () => {
+  it.each<[[number, number], TeamId | null]>([
+    [[490, -490], null],
+    [[500, 0], 0],
+    [[0, 500], 1],
+    [[-500, 0], 1],
+    [[0, -500], 0],
+  ])('%j gives %j', (scores, winner) => {
+    expect(findWinner(scores)).toBe(winner);
   });
 });

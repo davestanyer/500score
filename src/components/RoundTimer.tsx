@@ -1,31 +1,28 @@
+import { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
-
-interface RoundTimerProps {
-  duration: number;
-  isActive: boolean;
-}
 
 const formatTime = (ms: number): string => {
   const seconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
-export default function RoundTimer({ duration, isActive }: RoundTimerProps) {
-  if (!isActive) return null;
+/** Counts up from the moment it is mounted. */
+export default function RoundTimer() {
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(startedAt);
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl border border-indigo-200 shadow-sm">
-      <div className="p-2 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl shadow-md">
-        <Clock className="w-4 h-4 text-white" />
-      </div>
-      <div>
-        <span className="text-sm font-medium text-gray-600">Round Time</span>
-        <div className="text-lg font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-          {formatTime(duration)}
-        </div>
-      </div>
+    <div className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300">
+      <Clock aria-hidden="true" className="h-4 w-4" />
+      Round Time
+      <span className="text-base font-bold tabular-nums text-gray-900 dark:text-white">
+        {formatTime(now - startedAt)}
+      </span>
     </div>
   );
 }

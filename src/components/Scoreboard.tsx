@@ -1,59 +1,61 @@
 import { Trophy } from 'lucide-react';
-import { Team } from '../types/game';
+import { Team, TeamId } from '../types/game';
 import { teamName } from '../utils/scoring';
 
 interface ScoreboardProps {
   teams: Team[];
-  gameOver: boolean;
-  winningTeam: number;
+  scores: [number, number];
+  winner: TeamId | null;
 }
 
-export default function Scoreboard({ teams, gameOver, winningTeam }: ScoreboardProps) {
+export default function Scoreboard({ teams, scores, winner }: ScoreboardProps) {
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Team Scores */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
-        {teams.map((team) => (
-          <div
+    <div className="grid grid-cols-2 gap-3 sm:gap-6">
+      {teams.map((team) => {
+        const score = scores[team.id];
+        const isWinner = team.id === winner;
+
+        return (
+          <section
             key={team.id}
-            className={`p-4 sm:p-6 rounded-2xl transition-all duration-500 transform hover:scale-[1.02] shadow-lg border ${
-              gameOver && team.id === winningTeam
-                ? 'bg-gradient-to-br from-emerald-50 to-green-100 border-2 border-emerald-400 shadow-emerald-200 scale-105'
-                : 'bg-white border-gray-200 shadow-gray-100'
+            className={`flex min-w-0 flex-col rounded-2xl border p-3 shadow-lg sm:p-6 ${
+              isWinner
+                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950'
+                : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800'
             }`}
           >
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center shadow-sm">
-                  <span className="text-xl sm:text-2xl">{team.icon}</span>
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-gray-800">{teamName(team)}</h3>
-              </div>
-              {gameOver && team.id === winningTeam && (
-                <div className="flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-yellow-400 to-amber-500 rounded-2xl shadow-lg">
-                  <Trophy className="w-5 h-5 text-white" />
-                  <span className="text-sm font-bold text-white">WINNER</span>
-                </div>
+            <div className="mb-2 flex flex-wrap items-center gap-2 sm:mb-4">
+              <span aria-hidden="true" className="text-2xl">
+                {team.icon}
+              </span>
+              <h2 className="min-w-0 break-words font-bold sm:text-xl">
+                {teamName(team)}
+              </h2>
+              {isWinner && (
+                <span className="flex items-center gap-1 rounded-lg bg-amber-300 px-2 py-1 text-xs font-bold text-amber-950">
+                  <Trophy aria-hidden="true" className="h-4 w-4" />
+                  WINNER
+                </span>
               )}
             </div>
-            
-            <div className="flex flex-wrap gap-2 mb-4 sm:mb-6">
-              {team.players.map((player, idx) => (
-                <span key={idx} className="text-sm px-3 py-2 bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl font-medium text-gray-700 border border-gray-200 shadow-sm">
-                  {player}
-                </span>
-              ))}
-            </div>
-            
-            <div className="flex items-end gap-2">
-              <span className={`text-4xl font-black ${team.score >= 0 ? 'bg-gradient-to-r from-green-600 to-emerald-600' : 'bg-gradient-to-r from-red-500 to-red-600'} bg-clip-text text-transparent`}>
-                {team.score}
+
+            <p className="mt-auto flex flex-wrap items-baseline gap-x-2">
+              <span
+                className={`text-4xl font-black tabular-nums ${
+                  score >= 0
+                    ? 'text-green-700 dark:text-green-400'
+                    : 'text-red-700 dark:text-red-400'
+                }`}
+              >
+                {score}
               </span>
-              <span className="text-lg font-medium text-gray-500 mb-1">points</span>
-            </div>
-          </div>
-        ))}
-      </div>
+              <span className="text-sm font-medium text-gray-600 sm:text-lg dark:text-gray-300">
+                points
+              </span>
+            </p>
+          </section>
+        );
+      })}
     </div>
   );
 }

@@ -10,5 +10,5 @@ export const TEAM_ICONS = [
   { emoji: '🐼', name: 'Panda' },
   { emoji: '🦘', name: 'Kangaroo' },
   { emoji: '🦓', name: 'Zebra' },
-  { emoji: '🦬', name: 'Buffalo' }
+  { emoji: '🦬', name: 'Buffalo' },
 ];

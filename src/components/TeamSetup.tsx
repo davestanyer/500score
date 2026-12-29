@@ -1,72 +1,74 @@
 import { useState } from 'react';
 import { TEAM_ICONS } from '../constants/teamIcons';
+import { Team } from '../types/game';
+import Button from './ui/Button';
+import OptionButton from './ui/OptionButton';
 
 interface TeamSetupProps {
-  teamId: number;
-  onUpdate: (icon: string) => void;
-  darkMode: boolean;
+  team: Team;
+  onIconChange: (icon: string) => void;
+  onPlayerChange: (index: number, name: string) => void;
 }
 
-export default function TeamSetup({ teamId, onUpdate, darkMode }: TeamSetupProps) {
-  const [selectedIcon, setSelectedIcon] = useState(TEAM_ICONS[teamId].emoji);
-  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
-
-  const handleIconSelect = (emoji: string) => {
-    setSelectedIcon(emoji);
-    setIsIconPickerOpen(false);
-    onUpdate(emoji);
-  };
+export default function TeamSetup({
+  team,
+  onIconChange,
+  onPlayerChange,
+}: TeamSetupProps) {
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const teamLabel = `Team ${team.id + 1}`;
 
   return (
-    <div className="space-y-4">
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={() => setIsIconPickerOpen(!isIconPickerOpen)}
-          className={`h-12 w-12 flex items-center justify-center text-2xl rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 border ${
-            darkMode
-              ? 'bg-gradient-to-br from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 border-gray-500'
-              : 'bg-gradient-to-br from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 border-gray-200'
-          }`}
-        >
-          {selectedIcon}
-        </button>
-        <div className="flex items-center">
-          <span className={`text-sm font-medium ${
-            darkMode ? 'text-gray-400' : 'text-gray-600'
-          }`}>Tap to change team icon</span>
-        </div>
-      </div>
+    <fieldset className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-900">
+      <legend className="px-1 text-lg font-semibold">{teamLabel}</legend>
 
-      {isIconPickerOpen && (
-        <div className={`rounded-2xl shadow-xl p-6 border backdrop-blur-sm ${
-          darkMode
-            ? 'bg-gray-700 border-gray-600'
-            : 'bg-white border-gray-200'
-        }`}>
-          <h4 className={`text-sm font-semibold mb-4 ${
-            darkMode ? 'text-gray-200' : 'text-gray-800'
-          }`}>Choose Team Icon</h4>
-          <div className="grid grid-cols-6 gap-3">
-            {TEAM_ICONS.map(({ emoji, name }) => (
-              <button
-                key={name}
-                onClick={() => handleIconSelect(emoji)}
-                className={`h-12 w-12 flex items-center justify-center text-2xl rounded-2xl transition-all duration-300 transform hover:scale-110 active:scale-95 border ${
-                  selectedIcon === emoji 
-                    ? 'bg-gradient-to-r from-indigo-500 to-purple-600 shadow-lg shadow-indigo-200 border-indigo-400' 
-                    : darkMode
-                      ? 'bg-gradient-to-br from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 shadow-sm hover:shadow-md border-gray-500'
-                      : 'bg-gradient-to-br from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 shadow-sm hover:shadow-md border-gray-200'
-                }`}
-                title={name}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
+      <Button
+        aria-expanded={isPickerOpen}
+        aria-label={`Change ${teamLabel} icon`}
+        onClick={() => setIsPickerOpen((open) => !open)}
+      >
+        <span className="text-2xl">{team.icon}</span>
+        Change icon
+      </Button>
+
+      {isPickerOpen && (
+        <div className="mt-3 grid grid-cols-6 gap-2">
+          {TEAM_ICONS.map(({ emoji, name }) => (
+            <OptionButton
+              key={name}
+              selected={team.icon === emoji}
+              aria-label={name}
+              title={name}
+              onClick={() => {
+                onIconChange(emoji);
+                setIsPickerOpen(false);
+              }}
+              className="text-2xl"
+            >
+              {emoji}
+            </OptionButton>
+          ))}
         </div>
       )}
-    </div>
+
+      <div className="mt-3 space-y-3">
+        {team.players.map((player, index) => (
+          <label key={index} className="block text-sm font-medium">
+            Player {index + 1}
+            <input
+              type="text"
+              required
+              pattern=".*\S.*"
+              title="Enter a name"
+              autoComplete="off"
+              value={player}
+              onChange={(event) => onPlayerChange(index, event.target.value)}
+              placeholder={`Enter player ${index + 1}'s name`}
+              className="mt-1 block min-h-11 w-full rounded-xl border border-gray-400 bg-white px-4 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-gray-500 dark:bg-gray-700 dark:text-gray-100 dark:placeholder-gray-400"
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
