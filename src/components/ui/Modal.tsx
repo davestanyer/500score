@@ -30,7 +30,7 @@ export default function Modal({ title, onClose, children }: ModalProps) {
         // Ignore the close event from an effect that has already reopened it.
         if (!ref.current?.open) onClose();
       }}
-      className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl backdrop:bg-black/60 sm:p-8 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+      className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl backdrop:bg-black/60 sm:p-8 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
     >
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 id={titleId} className="text-balance text-xl font-bold sm:text-2xl">

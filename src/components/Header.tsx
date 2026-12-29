@@ -1,4 +1,4 @@
-import { ChangeEvent, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import {
   Download,
   LucideIcon,
@@ -50,16 +50,27 @@ export default function Header({
 }: HeaderProps) {
   const [showResetModal, setShowResetModal] = useState(false);
   const [importError, setImportError] = useState('');
+  const [importedName, setImportedName] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!importedName) return;
+    const timeout = setTimeout(() => setImportedName(''), 5000);
+    return () => clearTimeout(timeout);
+  }, [importedName]);
 
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
     const file = input.files?.[0];
     if (!file) return;
 
+    setImportedName('');
     try {
       const imported = parseGame(await file.text());
-      if (imported) onImport(imported);
+      if (imported) {
+        onImport(imported);
+        setImportedName(file.name);
+      }
       setImportError(
         imported ? '' : `"${file.name}" is not a valid 500Score game file.`
       );
@@ -76,7 +87,7 @@ export default function Header({
         <div className="flex items-center gap-3">
           <div
             aria-hidden="true"
-            className="flex h-11 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 text-lg font-black tracking-tighter text-white"
+            className="flex h-11 w-14 items-center justify-center rounded-lg bg-felt-600 text-lg font-black tracking-tighter text-white"
           >
             500
           </div>
@@ -147,10 +158,18 @@ export default function Header({
         </Button>
       </div>
 
+      <div role="status">
+        {importedName && (
+          <p className="mt-3 rounded-lg border border-gray-300 bg-white p-3 text-sm font-medium dark:border-gray-600 dark:bg-gray-800">
+            Game imported from &quot;{importedName}&quot;.
+          </p>
+        )}
+      </div>
+
       {importError && (
         <p
           role="alert"
-          className="mt-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+          className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
         >
           {importError}
         </p>

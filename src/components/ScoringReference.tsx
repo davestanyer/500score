@@ -51,7 +51,7 @@ export default function ScoringReference() {
         </tbody>
       </table>
 
-      <ul className="mt-4 space-y-2 text-sm">
+      <ul className="mt-4 space-y-2">
         <li>
           <strong>Misere: {BASE_SCORES['Misere']} points.</strong> Higher than
           7, lower than 8. Can only bid after someone bids 7.
@@ -114,8 +114,8 @@ export default function ScoringReference() {
             re-enter bidding
           </p>
           <p>
-            <strong>Once you re-enter:</strong> Normal bidding rules apply -
-            each bid must be higher value than the current bid
+            <strong>Once you re-enter:</strong> Normal bidding rules apply: each
+            bid must be higher value than the current bid
           </p>
           <h3 className="font-bold">Changing Your Own Bid</h3>
           <p>
@@ -146,13 +146,11 @@ export default function ScoringReference() {
 
 function Rules({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="rounded-xl border border-gray-200 dark:border-gray-600">
+    <details className="rounded-lg border border-gray-200 dark:border-gray-600">
       <summary className="min-h-11 cursor-pointer px-4 py-3 font-bold">
         {title}
       </summary>
-      <div className="space-y-3 px-4 pb-4 text-sm leading-relaxed">
-        {children}
-      </div>
+      <div className="space-y-3 px-4 pb-4 leading-relaxed">{children}</div>
     </details>
   );
 }
