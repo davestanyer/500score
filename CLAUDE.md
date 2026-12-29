@@ -9,29 +9,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `pnpm build` - Build for production 
 - `pnpm preview` - Preview production build
 - `pnpm lint` - Run ESLint
+- `pnpm typecheck` - Check types
+- `pnpm test` - Run the tests (Vitest)
 
 ## Architecture Overview
 
 This is a React + TypeScript card game scoring application for the "500" card game, built with Vite and styled with Tailwind CSS. The application follows a mobile-first design approach, optimized for iPhone and mobile usage.
 
 **Core Game Logic:**
-- Game state management happens in `src/App.tsx` with localStorage persistence
+- Game state, undo/redo and saving live in the `src/hooks/useGame.ts` hook
+- Saved and imported games are validated in `src/utils/gameData.ts`
 - Scoring calculations are centralized in `src/utils/scoring.ts`
 - Game types defined in `src/types/game.ts` (Team, Bid, Round interfaces)
 - Scoring constants in `src/constants/scoring.ts`
 
 **Game Flow:**
-1. Player setup (team creation with 2 players each)
+1. Player setup (two teams of 2 or 3 players)
 2. Round-based bidding and scoring
-3. Game ends when team reaches 500 points or goes below -500
+3. Game ends when team reaches 500 points or goes to -500
 4. State persists in localStorage with schema versioning
 
 **Key Components:**
 - `PlayerSetup` - Initial team configuration
-- `BidInput` - Round bidding interface  
+- `BidForm` - Bid form shared by new rounds and `EditRoundModal`
 - `Scoreboard` - Current scores display
-- `RoundHistory` - Past rounds with delete functionality
-- `ScoringTable` - Reference scoring chart
+- `RoundHistory` - Past rounds with edit and delete
+- `ScoringReference` - Scoring chart and rules
+- `ui/` - Shared Button, OptionButton, Card and Modal
 
 **Scoring System:**
 - Different card suits have different base scores (Spades: 40, Clubs: 60, etc.)
@@ -40,8 +44,8 @@ This is a React + TypeScript card game scoring application for the "500" card ga
 - Opposition gets 10 points per trick not won by bidding team
 
 **State Management:**
-- All game state stored in App.tsx via useState
-- localStorage persistence with schema version checking (v2.0)
+- Only teams and rounds are stored. Scores and the winner are always derived from the rounds; never store them
+- Saves use schema 3.0. `parseGame` must keep reading 2.0 saves
 - Game resets clear localStorage and reinitialize state
 
 ## Mobile-First Design Principles

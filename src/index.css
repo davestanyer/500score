@@ -1,3 +1,19 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-gray-100;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    @apply bg-gray-900;
+  }
+
+  button:focus-visible,
+  summary:focus-visible {
+    @apply outline-none ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-gray-900;
+  }
+}

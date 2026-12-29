@@ -1,84 +1,62 @@
-import { Bid, Level, Suit, Team } from "../types/game";
+import {
+  BASE_SCORES,
+  OPPOSITION_TRICK_POINTS,
+  POINTS_PER_LEVEL,
+  TRICKS_PER_ROUND,
+  WINNING_SCORE,
+} from '../constants/scoring';
+import { Bid, Level, Round, Suit, Team, TeamId } from '../types/game';
 
-// Legacy suit mapping for backwards compatibility
-const LEGACY_SUIT_MAP: Record<string, Suit> = {
-  'Spades': '♠️',
-  'Clubs': '♣️', 
-  'Diamonds': '♦️',
-  'Hearts': '♥️',
-  'No-Trump': 'No-Trump',
-  'Misere': 'Misere',
-  'Open Misere': 'Open Misere'
-};
+export const teamName = (team: Team): string => team.players.join(' & ');
 
-const BASE_SCORES: Record<Suit, number> = {
-  "♠️": 40,
-  "♣️": 60,
-  "♦️": 80,
-  "♥️": 100,
-  "No-Trump": 120,
-  "Misere": 250,
-  "Open Misere": 500,
-};
+export const otherTeam = (id: TeamId): TeamId => (id === 0 ? 1 : 0);
 
-// Helper function to normalize suit (for backwards compatibility)
-const normalizeSuit = (suit: string): Suit => {
-  if (suit in LEGACY_SUIT_MAP) {
-    return LEGACY_SUIT_MAP[suit];
-  }
-  return suit as Suit;
-};
-
-const OPPOSITION_HAND_POINTS = 10;
-
-export const teamName = (team: Team) => {
-  return team.players.join(" & ");
-};
+export const isMisere = (suit: Suit): boolean =>
+  suit === 'Misere' || suit === 'Open Misere';
 
 export const calculateBidPoints = (level: Level | null, suit: Suit): number => {
-  const normalizedSuit = normalizeSuit(suit);
-  
-  if (normalizedSuit === "Misere" || normalizedSuit === "Open Misere") {
-    return BASE_SCORES[normalizedSuit];
-  }
-
-  if (!level) return 0;
-  const baseScore = BASE_SCORES[normalizedSuit];
-  if (baseScore === undefined) {
-    console.warn(`Unknown suit: ${suit}, normalized: ${normalizedSuit}`);
-    return 0;
-  }
-  const levelDiff = level - 6;
-  return baseScore + levelDiff * 100;
+  if (isMisere(suit)) return BASE_SCORES[suit];
+  // Older versions could save a suit bid without a level. It scored nothing.
+  if (level === null) return 0;
+  return BASE_SCORES[suit] + (level - 6) * POINTS_PER_LEVEL;
 };
 
+/** Points the non-bidding team earns for its tricks. */
+export const calculateOppositionPoints = ({
+  level,
+  suit,
+  tricksWon,
+}: Pick<Bid, 'level' | 'suit' | 'tricksWon'>): number =>
+  isMisere(suit) || level === null
+    ? 0
+    : (TRICKS_PER_ROUND - tricksWon) * OPPOSITION_TRICK_POINTS;
+
+/** Returns [bidding team's score, other team's score]. */
 export const calculateRoundScore = (bid: Bid): [number, number] => {
-  const normalizedSuit = normalizeSuit(bid.suit);
-  const bidPoints = calculateBidPoints(bid.level, bid.suit);
-  const oppositionPoints = bid.level
-    ? (10 - bid.tricksWon) * OPPOSITION_HAND_POINTS
-    : 0;
-  const level = bid.level || 0;
-  // Calculate bidding team's score
-
-  if (normalizedSuit === "Misere" || normalizedSuit === "Open Misere") {
-    return bid.tricksWon === 0 ? [bidPoints, 0] : [-bidPoints, 0];
-  }
-
-  const biddingTeamScore = bid.tricksWon >= level ? bidPoints : -bidPoints;
-
-  // Calculate non-bidding team's score (they always get points for tricks)
-  const nonBiddingTeamScore = oppositionPoints;
-
-  return [biddingTeamScore, nonBiddingTeamScore];
+  const points = calculateBidPoints(bid.level, bid.suit);
+  const made = isMisere(bid.suit)
+    ? bid.tricksWon === 0
+    : bid.tricksWon >= (bid.level ?? 0);
+  return [made ? points : -points, calculateOppositionPoints(bid)];
 };
 
-export const isGameOver = (scores: number[]): [boolean, number] => {
-  const winningTeam = scores.findIndex((score) => score >= 500);
-  if (winningTeam !== -1) return [true, winningTeam];
+/** Total scores, indexed by team id. */
+export const calculateTotals = (rounds: Round[]): [number, number] => {
+  const totals: [number, number] = [0, 0];
+  for (const { bid } of rounds) {
+    const [bidding, opposition] = calculateRoundScore(bid);
+    totals[bid.teamId] += bidding;
+    totals[otherTeam(bid.teamId)] += opposition;
+  }
+  return totals;
+};
 
-  const losingTeam = scores.findIndex((score) => score <= -500);
-  if (losingTeam !== -1) return [true, losingTeam === 0 ? 1 : 0];
-
-  return [false, -1];
+/** Returns the winning team, or null while the game is still going. */
+export const findWinner = (scores: [number, number]): TeamId | null => {
+  // If both teams reach 500 in the same round, the first team wins.
+  if (scores[0] >= WINNING_SCORE) return 0;
+  if (scores[1] >= WINNING_SCORE) return 1;
+  if (scores[0] <= -WINNING_SCORE) return 1;
+  if (scores[1] <= -WINNING_SCORE) return 0;
+  return null;
 };

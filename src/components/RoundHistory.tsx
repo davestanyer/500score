@@ -1,123 +1,125 @@
-import { memo, useState } from "react";
-import { Edit } from "lucide-react";
-import { Round, Team } from "../types/game";
-import { teamName, calculateRoundScore } from "../utils/scoring";
-import EditRoundModal from "./EditRoundModal";
+import { ReactNode, useState } from 'react';
+import { Edit, Trash2 } from 'lucide-react';
+import { SUIT_NAMES, TRICKS_PER_ROUND } from '../constants/scoring';
+import { Bid, Round, Team } from '../types/game';
+import { calculateRoundScore, otherTeam, teamName } from '../utils/scoring';
+import EditRoundModal from './EditRoundModal';
+import Button from './ui/Button';
+import Card from './ui/Card';
 
 interface RoundHistoryProps {
   rounds: Round[];
   teams: Team[];
-  onDelete: (round: Round) => void;
-  onEdit: (round: Round) => void;
+  onDelete: (id: string) => void;
+  onEdit: (id: string, bid: Bid) => void;
 }
 
-const RoundHistory = memo(({ rounds, teams, onDelete, onEdit }: RoundHistoryProps) => {
-  const [editingRound, setEditingRound] = useState<Round | null>(null);
-  
-  if (rounds.length === 0) return null;
-
-  const handleEditSave = (updatedRound: Round) => {
-    onEdit(updatedRound);
-    setEditingRound(null);
-  };
+export default function RoundHistory({
+  rounds,
+  teams,
+  onDelete,
+  onEdit,
+}: RoundHistoryProps) {
+  const [editing, setEditing] = useState<Round | null>(null);
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 mt-6">
-      <h3 className="text-xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent mb-6">Round History</h3>
-      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+    <Card>
+      <h2 className="mb-4 text-xl font-bold sm:text-2xl">Round History</h2>
+      <ol reversed className="space-y-3">
         {rounds
           .map((round, index) => {
-            const biddingTeam = teams[round.bid.team.id];
-            const nonBiddingTeam = teams[round.bid.team.id === 0 ? 1 : 0];
-            
-            // Calculate scores dynamically to reflect any edits
-            const [biddingTeamScore, nonBiddingTeamScore] = calculateRoundScore(round.bid);
+            const { bid } = round;
+            const [biddingScore, otherScore] = calculateRoundScore(bid);
+            const number = index + 1;
 
             return (
-              <div key={round.id} className="p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl border border-gray-200 shadow-sm">
-                <div className="flex justify-between items-center mb-4">
-                  <span className="font-bold text-gray-800 text-base">Round {index + 1}</span>
-                  <span className="text-gray-500 text-sm">
+              <li
+                key={round.id}
+                className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-700"
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="font-bold">Round {number}</h3>
+                  <time className="text-sm text-gray-600 dark:text-gray-300">
                     {new Date(round.timestamp).toLocaleTimeString()}
-                  </span>
+                  </time>
                 </div>
 
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">{biddingTeam.icon}</span>
-                      <p className="font-bold text-gray-800">
-                        {teamName(biddingTeam)}
-                      </p>
-                    </div>
-                    <p className="text-sm text-gray-600">
-                      Bid: <span className="font-medium">{round.bid.level} {round.bid.suit}</span>
+                <div className="grid grid-cols-2 gap-4">
+                  <TeamResult team={teams[bid.teamId]} score={biddingScore}>
+                    <p>
+                      Bid: {bid.level} {SUIT_NAMES[bid.suit]}
                     </p>
-                    <p className="text-sm text-gray-600">
-                      Tricks: <span className="font-medium">{round.bid.tricksWon}</span>
-                    </p>
-                    <p
-                      className={`font-bold text-lg ${
-                        biddingTeamScore >= 0
-                          ? "text-green-600"
-                          : "text-red-600"
-                      }`}
-                    >
-                      {biddingTeamScore > 0 ? "+" : ""}
-                      {biddingTeamScore}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">{nonBiddingTeam.icon}</span>
-                      <p className="font-bold text-gray-800">
-                        {teamName(nonBiddingTeam)}
-                      </p>
-                    </div>
-                    <p className="text-sm text-gray-600">
-                      Tricks: <span className="font-medium">{10 - round.bid.tricksWon}</span>
-                    </p>
-                    <p className="font-bold text-lg text-green-600">
-                      +{nonBiddingTeamScore}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex gap-3 mt-4 pt-4 border-t border-gray-200">
-                  <button
-                    onClick={() => setEditingRound(round)}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 rounded-2xl hover:from-blue-200 hover:to-blue-300 transition-all duration-300 shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 border border-blue-200"
+                    <p>Tricks: {bid.tricksWon}</p>
+                  </TeamResult>
+                  <TeamResult
+                    team={teams[otherTeam(bid.teamId)]}
+                    score={otherScore}
                   >
-                    <Edit className="w-4 h-4" />
+                    <p>Tricks: {TRICKS_PER_ROUND - bid.tricksWon}</p>
+                  </TeamResult>
+                </div>
+
+                <div className="mt-3 flex gap-2 border-t border-gray-200 pt-3 dark:border-gray-600">
+                  <Button
+                    aria-label={`Edit round ${number}`}
+                    onClick={() => setEditing(round)}
+                  >
+                    <Edit className="h-4 w-4" />
                     Edit
-                  </button>
-                  <button
-                    onClick={() => onDelete(round)}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-gradient-to-r from-red-100 to-red-200 text-red-700 rounded-2xl hover:from-red-200 hover:to-red-300 transition-all duration-300 shadow-sm hover:shadow-md transform hover:scale-105 active:scale-95 border border-red-200"
+                  </Button>
+                  <Button
+                    aria-label={`Delete round ${number}`}
+                    onClick={() => onDelete(round.id)}
+                    className="text-red-700 dark:text-red-300"
                   >
+                    <Trash2 className="h-4 w-4" />
                     Delete
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </li>
             );
           })
           .reverse()}
-      </div>
-      
-      {editingRound && (
+      </ol>
+
+      {editing && (
         <EditRoundModal
-          round={editingRound}
+          bid={editing.bid}
           teams={teams}
-          onSave={handleEditSave}
-          onCancel={() => setEditingRound(null)}
+          onSave={(bid) => {
+            onEdit(editing.id, bid);
+            setEditing(null);
+          }}
+          onCancel={() => setEditing(null)}
         />
       )}
+    </Card>
+  );
+}
+
+interface TeamResultProps {
+  team: Team;
+  score: number;
+  children: ReactNode;
+}
+
+function TeamResult({ team, score, children }: TeamResultProps) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1 text-sm text-gray-600 dark:text-gray-300">
+      <p className="break-words text-base font-bold text-gray-800 dark:text-gray-100">
+        {team.icon} {teamName(team)}
+      </p>
+      {children}
+      <p
+        className={`mt-auto text-lg font-bold tabular-nums ${
+          score >= 0
+            ? 'text-green-700 dark:text-green-400'
+            : 'text-red-700 dark:text-red-400'
+        }`}
+      >
+        {score > 0 && '+'}
+        {score}
+      </p>
     </div>
   );
-});
-
-RoundHistory.displayName = "RoundHistory";
-
-export default RoundHistory;
+}
