@@ -127,7 +127,7 @@ export default function BidForm({
           </div>
         </Field>
 
-        <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm font-medium text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200">
+        <p className="rounded-lg border border-gray-200 bg-gray-100 p-3 text-sm font-medium text-gray-800 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100">
           Points for non-bidding team:{' '}
           <strong>
             {calculateOppositionPoints({ level, suit, tricksWon })}

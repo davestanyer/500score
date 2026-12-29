@@ -19,7 +19,7 @@ export default function TeamSetup({
   const teamLabel = `Team ${team.id + 1}`;
 
   return (
-    <fieldset className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-900">
+    <fieldset className="rounded-lg border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-900">
       <legend className="px-1 text-lg font-semibold">{teamLabel}</legend>
 
       <Button
@@ -64,7 +64,7 @@ export default function TeamSetup({
               value={player}
               onChange={(event) => onPlayerChange(index, event.target.value)}
               placeholder={`Enter player ${index + 1}'s name`}
-              className="mt-1 block min-h-11 w-full rounded-xl border border-gray-400 bg-white px-4 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-gray-500 dark:bg-gray-700 dark:text-gray-100 dark:placeholder-gray-400"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-gray-500 bg-white px-4 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-felt-600 dark:border-gray-400 dark:focus:ring-felt-300 dark:bg-gray-700 dark:text-gray-100 dark:placeholder-gray-300"
             />
           </label>
         ))}

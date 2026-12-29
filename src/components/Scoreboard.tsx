@@ -18,7 +18,7 @@ export default function Scoreboard({ teams, scores, winner }: ScoreboardProps) {
         return (
           <section
             key={team.id}
-            className={`flex min-w-0 flex-col rounded-2xl border p-3 shadow-lg sm:p-6 ${
+            className={`flex min-w-0 flex-col rounded-xl border p-3 sm:p-6 ${
               isWinner
                 ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950'
                 : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800'
@@ -32,7 +32,7 @@ export default function Scoreboard({ teams, scores, winner }: ScoreboardProps) {
                 {teamName(team)}
               </h2>
               {isWinner && (
-                <span className="flex items-center gap-1 rounded-lg bg-amber-300 px-2 py-1 text-xs font-bold text-amber-950">
+                <span className="flex items-center gap-1 rounded-md bg-amber-300 px-2 py-1 text-xs font-bold text-amber-950">
                   <Trophy aria-hidden="true" className="h-4 w-4" />
                   WINNER
                 </span>

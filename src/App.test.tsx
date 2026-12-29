@@ -142,6 +142,9 @@ describe('App', () => {
     );
     expect(await screen.findByText('Round 1')).toBeInTheDocument();
     expect(scores()).toEqual([40, 40]);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Game imported from "game.json".'
+    );
   });
 
   it('runs the round timer after a reload', () => {

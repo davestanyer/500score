@@ -35,7 +35,7 @@ export default function RoundHistory({
             return (
               <li
                 key={round.id}
-                className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-700"
+                className="rounded-lg border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-700"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="font-bold">Round {number}</h3>
