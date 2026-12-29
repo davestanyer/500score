@@ -45,44 +45,43 @@ export default function PlayerSetup({ onComplete }: PlayerSetupProps) {
     );
 
   return (
-    <Card className="mx-auto max-w-lg">
-      <h2 className="mb-4 text-xl font-bold sm:text-2xl">Player Setup</h2>
-      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+    <Card title="Player Setup" className="mx-auto max-w-4xl">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">
-            Number of Players
-          </legend>
-          <div className="grid grid-cols-2 gap-3">
+          <legend className="mb-2 font-extrabold">Number of Players</legend>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
             {PLAYER_COUNTS.map((count) => (
               <OptionButton
                 key={count}
                 selected={playerCount === count}
                 onClick={() => setPlayerCount(count)}
-                className="font-medium"
+                className="flex items-baseline justify-center gap-2 py-3"
               >
-                {count} Players
+                <span className="score text-4xl">{count}</span> Players
               </OptionButton>
             ))}
           </div>
         </fieldset>
 
-        {visibleTeams.map((team) => (
-          <TeamSetup
-            key={team.id}
-            team={team}
-            onIconChange={(icon) =>
-              updateTeam(team.id, (current) => ({ ...current, icon }))
-            }
-            onPlayerChange={(index, name) =>
-              updateTeam(team.id, (current) => ({
-                ...current,
-                players: current.players.map((player, i) =>
-                  i === index ? name : player
-                ),
-              }))
-            }
-          />
-        ))}
+        <div className="grid items-start gap-5 md:grid-cols-2">
+          {visibleTeams.map((team) => (
+            <TeamSetup
+              key={team.id}
+              team={team}
+              onIconChange={(icon) =>
+                updateTeam(team.id, (current) => ({ ...current, icon }))
+              }
+              onPlayerChange={(index, name) =>
+                updateTeam(team.id, (current) => ({
+                  ...current,
+                  players: current.players.map((player, i) =>
+                    i === index ? name : player
+                  ),
+                }))
+              }
+            />
+          ))}
+        </div>
 
         <Button type="submit" variant="primary" size="lg" className="w-full">
           Start Game

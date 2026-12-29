@@ -12,7 +12,7 @@ export default function ConfirmResetModal({
 }: ConfirmResetModalProps) {
   return (
     <Modal title="Every sunset is an opportunity to reset" onClose={onCancel}>
-      <p className="mb-6 text-gray-600 dark:text-gray-300">
+      <p className="mb-6">
         Are you sure you want to reset the game? This action cannot be undone.
       </p>
       <div className="flex gap-3">

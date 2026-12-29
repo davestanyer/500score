@@ -82,26 +82,16 @@ export default function Header({
   };
 
   return (
-    <header className="mb-4 sm:mb-8">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex items-center gap-3">
-          <div
-            aria-hidden="true"
-            className="flex h-11 w-14 items-center justify-center rounded-lg bg-felt-600 text-lg font-black tracking-tighter text-white"
-          >
+    <header className="mb-6 sm:mb-10">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <h1 className="display flex items-center text-3xl sm:text-5xl">
+          <span className="-rotate-3 border-3 bg-paper px-2 py-1 shadow-hard-sm">
             500
-          </div>
-          <div>
-            <h1 className="text-xl font-black tracking-tight sm:text-3xl">
-              500Score
-            </h1>
-            <p className="hidden text-xs font-medium text-gray-600 sm:block dark:text-gray-300">
-              Card Game Scoring
-            </p>
-          </div>
-        </div>
+          </span>
+          <span className="pl-2">Score</span>
+        </h1>
 
-        <div className="order-last flex w-full gap-2 md:order-none md:w-auto">
+        <div className="order-last flex w-full gap-3 lg:order-none lg:ml-auto lg:w-auto">
           {game && (
             <>
               <ToolbarButton
@@ -146,7 +136,7 @@ export default function Header({
         </div>
 
         <Button
-          className="ml-auto"
+          className="ml-auto lg:ml-0"
           aria-label={darkMode ? 'Use light mode' : 'Use dark mode'}
           onClick={onToggleDarkMode}
         >
@@ -160,7 +150,7 @@ export default function Header({
 
       <div role="status">
         {importedName && (
-          <p className="mt-3 rounded-lg border border-gray-300 bg-white p-3 text-sm font-medium dark:border-gray-600 dark:bg-gray-800">
+          <p className="mt-4 border-3 bg-mint p-3 font-bold text-coal">
             Game imported from &quot;{importedName}&quot;.
           </p>
         )}
@@ -169,7 +159,7 @@ export default function Header({
       {importError && (
         <p
           role="alert"
-          className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+          className="mt-4 border-3 bg-danger p-3 font-bold text-coal"
         >
           {importError}
         </p>
@@ -198,7 +188,7 @@ interface ToolbarButtonProps {
 function ToolbarButton({ icon: Icon, label, ...props }: ToolbarButtonProps) {
   return (
     <Button aria-label={label} title={label} {...props}>
-      <Icon className="h-4 w-4" />
+      <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
       <span className="hidden sm:inline">{label}</span>
     </Button>
   );

@@ -1,16 +1,14 @@
 import { ButtonHTMLAttributes } from 'react';
 
 const VARIANTS = {
-  primary:
-    'bg-felt-600 text-white hover:bg-felt-700 dark:bg-felt-500 dark:hover:bg-felt-600',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
-  secondary:
-    'border border-gray-500 bg-gray-100 text-gray-700 hover:bg-gray-200 dark:border-gray-400 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600',
+  primary: 'bg-gold text-coal hover:bg-gold-light',
+  danger: 'bg-danger text-coal hover:bg-danger-light',
+  secondary: 'bg-paper text-ink hover:bg-gold hover:text-coal',
 };
 
 const SIZES = {
-  sm: 'min-h-11 min-w-11 px-3 text-sm',
-  lg: 'min-h-12 px-6 text-base',
+  sm: 'min-h-11 min-w-11 px-3 text-sm font-bold',
+  lg: 'display min-h-14 px-4 text-base sm:text-lg',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -18,6 +16,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: keyof typeof SIZES;
 }
 
+/** Presses down onto its shadow. */
 export default function Button({
   variant = 'secondary',
   size = 'sm',
@@ -28,7 +27,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 border-3 shadow-hard-sm active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...props}
     />
   );

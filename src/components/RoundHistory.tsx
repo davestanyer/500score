@@ -1,11 +1,14 @@
 import { ReactNode, useState } from 'react';
 import { Edit, Trash2 } from 'lucide-react';
 import { SUIT_NAMES, TRICKS_PER_ROUND } from '../constants/scoring';
+import { TEAM_COLORS } from '../constants/teamColors';
 import { Bid, Round, Team } from '../types/game';
 import { calculateRoundScore, otherTeam, teamName } from '../utils/scoring';
 import EditRoundModal from './EditRoundModal';
 import Button from './ui/Button';
 import Card from './ui/Card';
+import ScoreChip from './ui/ScoreChip';
+import SuitIcon from './ui/SuitIcon';
 
 interface RoundHistoryProps {
   rounds: Round[];
@@ -23,9 +26,8 @@ export default function RoundHistory({
   const [editing, setEditing] = useState<Round | null>(null);
 
   return (
-    <Card>
-      <h2 className="mb-4 text-xl font-bold sm:text-2xl">Round History</h2>
-      <ol reversed className="space-y-3">
+    <Card title="Round History">
+      <ol reversed className="-my-3 divide-y-3 divide-ink sm:-my-5">
         {rounds
           .map((round, index) => {
             const { bid } = round;
@@ -35,44 +37,42 @@ export default function RoundHistory({
             return (
               <li
                 key={round.id}
-                className="rounded-lg border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-700"
+                className="grid grid-cols-2 gap-3 py-4 lg:grid-cols-[7rem_1fr_1fr_auto] lg:items-center lg:gap-6"
               >
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="font-bold">Round {number}</h3>
-                  <time className="text-sm text-gray-600 dark:text-gray-300">
+                <div className="col-span-2 flex items-baseline justify-between lg:col-span-1 lg:block">
+                  <h3 className="display">Round {number}</h3>
+                  <time className="text-sm text-muted">
                     {new Date(round.timestamp).toLocaleTimeString()}
                   </time>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <TeamResult team={teams[bid.teamId]} score={biddingScore}>
-                    <p>
-                      Bid: {bid.level} {SUIT_NAMES[bid.suit]}
-                    </p>
-                    <p>Tricks: {bid.tricksWon}</p>
-                  </TeamResult>
-                  <TeamResult
-                    team={teams[otherTeam(bid.teamId)]}
-                    score={otherScore}
-                  >
-                    <p>Tricks: {TRICKS_PER_ROUND - bid.tricksWon}</p>
-                  </TeamResult>
-                </div>
+                <TeamResult team={teams[bid.teamId]} score={biddingScore}>
+                  <span className="inline-flex items-center gap-1 font-bold text-ink">
+                    Bid {bid.level} {SUIT_NAMES[bid.suit]}
+                    <SuitIcon suit={bid.suit} className="h-4 w-4" />
+                  </span>
+                  <span>Tricks: {bid.tricksWon}</span>
+                </TeamResult>
+                <TeamResult
+                  team={teams[otherTeam(bid.teamId)]}
+                  score={otherScore}
+                >
+                  <span>Tricks: {TRICKS_PER_ROUND - bid.tricksWon}</span>
+                </TeamResult>
 
-                <div className="mt-3 flex gap-2 border-t border-gray-200 pt-3 dark:border-gray-600">
+                <div className="col-span-2 flex gap-3 lg:col-span-1">
                   <Button
                     aria-label={`Edit round ${number}`}
                     onClick={() => setEditing(round)}
                   >
-                    <Edit className="h-4 w-4" />
+                    <Edit aria-hidden="true" className="h-4 w-4" />
                     Edit
                   </Button>
                   <Button
                     aria-label={`Delete round ${number}`}
                     onClick={() => onDelete(round.id)}
-                    className="text-red-700 dark:text-red-300"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 aria-hidden="true" className="h-4 w-4" />
                     Delete
                   </Button>
                 </div>
@@ -105,21 +105,18 @@ interface TeamResultProps {
 
 function TeamResult({ team, score, children }: TeamResultProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 text-sm text-gray-600 dark:text-gray-300">
-      <p className="break-words text-base font-bold text-gray-800 dark:text-gray-100">
-        {team.icon} {teamName(team)}
-      </p>
-      {children}
-      <p
-        className={`mt-auto text-lg font-bold tabular-nums ${
-          score >= 0
-            ? 'text-green-700 dark:text-green-400'
-            : 'text-red-700 dark:text-red-400'
-        }`}
-      >
-        {score > 0 && '+'}
-        {score}
-      </p>
+    <div className="flex min-w-0 flex-col items-start gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+      <div className="min-w-0 max-w-full">
+        <p
+          className={`w-fit max-w-full break-words px-2 py-0.5 font-bold text-coal ${TEAM_COLORS[team.id]}`}
+        >
+          {teamName(team)}
+        </p>
+        <p className="mt-1 flex flex-col text-sm text-muted">{children}</p>
+      </div>
+      <div className="mt-auto shrink-0 lg:mt-0">
+        <ScoreChip score={score} />
+      </div>
     </div>
   );
 }

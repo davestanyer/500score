@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { TEAM_COLORS } from '../constants/teamColors';
 import { TEAM_ICONS } from '../constants/teamIcons';
 import { Team } from '../types/game';
 import Button from './ui/Button';
@@ -16,23 +17,31 @@ export default function TeamSetup({
   onPlayerChange,
 }: TeamSetupProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const titleId = useId();
   const teamLabel = `Team ${team.id + 1}`;
 
   return (
-    <fieldset className="rounded-lg border border-gray-200 bg-gray-50 p-3 sm:p-4 dark:border-gray-600 dark:bg-gray-900">
-      <legend className="px-1 text-lg font-semibold">{teamLabel}</legend>
-
-      <Button
-        aria-expanded={isPickerOpen}
-        aria-label={`Change ${teamLabel} icon`}
-        onClick={() => setIsPickerOpen((open) => !open)}
-      >
-        <span className="text-2xl">{team.icon}</span>
-        Change icon
-      </Button>
+    <div
+      role="group"
+      aria-labelledby={titleId}
+      className={`min-w-0 border-3 p-3 text-coal sm:p-4 ${TEAM_COLORS[team.id]}`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h3 id={titleId} className="display text-xl">
+          {teamLabel}
+        </h3>
+        <Button
+          aria-expanded={isPickerOpen}
+          aria-label={`Change ${teamLabel} icon`}
+          onClick={() => setIsPickerOpen((open) => !open)}
+        >
+          <span className="text-2xl">{team.icon}</span>
+          Change icon
+        </Button>
+      </div>
 
       {isPickerOpen && (
-        <div className="mt-3 grid grid-cols-6 gap-2">
+        <div className="mt-3 grid grid-cols-6 gap-1.5">
           {TEAM_ICONS.map(({ emoji, name }) => (
             <OptionButton
               key={name}
@@ -53,7 +62,7 @@ export default function TeamSetup({
 
       <div className="mt-3 space-y-3">
         {team.players.map((player, index) => (
-          <label key={index} className="block text-sm font-medium">
+          <label key={index} className="block text-sm font-bold">
             Player {index + 1}
             <input
               type="text"
@@ -64,11 +73,11 @@ export default function TeamSetup({
               value={player}
               onChange={(event) => onPlayerChange(index, event.target.value)}
               placeholder={`Enter player ${index + 1}'s name`}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-gray-500 bg-white px-4 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-felt-600 dark:border-gray-400 dark:focus:ring-felt-300 dark:bg-gray-700 dark:text-gray-100 dark:placeholder-gray-300"
+              className="mt-1 block min-h-12 w-full border-3 bg-paper px-3 text-base font-bold text-ink placeholder:font-normal placeholder:text-muted"
             />
           </label>
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }

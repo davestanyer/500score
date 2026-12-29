@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Clock } from 'lucide-react';
 
 const formatTime = (ms: number): string => {
   const seconds = Math.floor(ms / 1000);
@@ -17,12 +16,9 @@ export default function RoundTimer() {
   }, []);
 
   return (
-    <div className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300">
-      <Clock aria-hidden="true" className="h-4 w-4" />
-      Round Time
-      <span className="text-base font-bold tabular-nums text-gray-900 dark:text-white">
-        {formatTime(now - startedAt)}
-      </span>
+    <div className="flex items-center gap-2 text-sm font-bold">
+      <span className="sr-only sm:not-sr-only">Round Time</span>
+      <span className="score text-3xl">{formatTime(now - startedAt)}</span>
     </div>
   );
 }

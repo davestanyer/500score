@@ -24,7 +24,7 @@
 <td width="50%" valign="top">
 
 ### 🎮 **Core Gameplay**
-- ♠️ **Suit Selection** - Visual emoji-based suit selection with enhanced visibility
+- ♠️ **Suit Selection** - Large drawn suit buttons that look the same on every device
 - 🎯 **Smart Scoring** - Automatic calculation based on official 500 rules
 - 📊 **Live Scoreboard** - Real-time score tracking with win condition detection
 - ⏱️ **Round Timer** - Track time spent on each round
@@ -48,7 +48,7 @@
 - 📱 **Mobile-First** - Optimized layout and spacing for iPhone and mobile devices
 - 💻 **Responsive** - Seamless experience across mobile, tablet, and desktop
 - 🎭 **Team Icons** - Customizable team emojis and player names
-- ✨ **Smooth Animations** - Polished UI with micro-interactions
+- 🟩 **Neo-Brutalist Look** - Thick borders, hard shadows and a colour for each team
 
 </td>
 <td width="50%" valign="top">

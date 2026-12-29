@@ -30,17 +30,20 @@ export default function Modal({ title, onClose, children }: ModalProps) {
         // Ignore the close event from an effect that has already reopened it.
         if (!ref.current?.open) onClose();
       }}
-      className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl backdrop:bg-black/60 sm:p-8 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+      className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto border-3 bg-paper p-0 text-ink shadow-hard-lg backdrop:bg-coal/70"
     >
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 id={titleId} className="text-balance text-xl font-bold sm:text-2xl">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b-3 bg-paper p-3 sm:px-5">
+        <h2
+          id={titleId}
+          className="display text-balance text-xl leading-tight sm:text-3xl"
+        >
           {title}
         </h2>
         <Button aria-label="Close" onClick={onClose}>
-          <X className="h-5 w-5" />
+          <X aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
         </Button>
       </div>
-      {children}
+      <div className="p-3 sm:p-5">{children}</div>
     </dialog>
   );
 }
