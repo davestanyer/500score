@@ -3,17 +3,49 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    @apply bg-gray-100;
+  :root {
+    --table: #3fae76;
+    --paper: #fffaf0;
+    --sunk: #f0e6d2;
+    --ink: #15120f;
+    --muted: #5f574b;
+    --suit: #d3201f;
+    --shadow: #15120f;
+    --focus: #1a2fd6;
   }
 
-  html.dark {
+  .dark {
     color-scheme: dark;
-    @apply bg-gray-900;
+    --table: #0f3b29;
+    --paper: #1b1916;
+    --sunk: #2d2a24;
+    --ink: #fbf3e0;
+    --muted: #c0b6a3;
+    --suit: #ff6a5c;
+    --shadow: #000;
+    --focus: #ffd23f;
   }
 
-  button:focus-visible,
-  summary:focus-visible {
-    @apply outline-none ring-2 ring-felt-600 ring-offset-2 dark:ring-felt-300 dark:ring-offset-gray-900;
+  html {
+    @apply bg-table text-ink;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Wide and heavy, for headings and main buttons. */
+  .display {
+    @apply font-black uppercase tracking-tight;
+    font-stretch: 125%;
+  }
+
+  /* Tall and narrow, so a four character score fits a phone. */
+  .score {
+    @apply font-black tabular-nums leading-none tracking-tight;
+    font-stretch: 75%;
   }
 }

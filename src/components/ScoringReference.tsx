@@ -8,16 +8,15 @@ import {
 } from '../constants/scoring';
 import { calculateBidPoints } from '../utils/scoring';
 import Card from './ui/Card';
+import SuitIcon from './ui/SuitIcon';
 
 export default function ScoringReference() {
   return (
-    <Card>
-      <h2 className="mb-4 text-xl font-bold sm:text-2xl">Scoring Reference</h2>
-
-      <table className="w-full text-right text-sm tabular-nums">
-        <thead className="bg-gray-100 dark:bg-gray-700">
+    <Card title="Scoring">
+      <table className="w-full border-3 text-right tabular-nums">
+        <thead className="border-b-3 bg-sunk">
           <tr>
-            <th scope="col" className="p-2 text-left sm:px-4 sm:py-3">
+            <th scope="col" className="p-2 text-left">
               Level
             </th>
             {TRUMP_SUITS.map((suit) => (
@@ -25,24 +24,25 @@ export default function ScoringReference() {
                 key={suit}
                 scope="col"
                 aria-label={SUIT_NAMES[suit]}
-                className={`p-2 sm:px-4 sm:py-3 ${suit === 'No-Trump' ? '' : 'dark:drop-shadow-[0_0_2px_white]'}`}
+                className="p-2"
               >
-                {suit === 'No-Trump' ? 'NT' : suit}
+                {suit === 'No-Trump' ? (
+                  'NT'
+                ) : (
+                  <SuitIcon suit={suit} className="ml-auto h-5 w-5" />
+                )}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {LEVELS.map((level) => (
-            <tr
-              key={level}
-              className="border-b border-gray-200 dark:border-gray-700"
-            >
-              <th scope="row" className="p-2 text-left sm:px-4 sm:py-3">
+            <tr key={level} className="border-b border-ink last:border-0">
+              <th scope="row" className="p-2 text-left font-black">
                 {level}
               </th>
               {TRUMP_SUITS.map((suit) => (
-                <td key={suit} className="p-2 sm:px-4 sm:py-3">
+                <td key={suit} className="p-2 font-medium">
                   {calculateBidPoints(level, suit)}
                 </td>
               ))}
@@ -149,11 +149,11 @@ export default function ScoringReference() {
 
 function Rules({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="rounded-lg border border-gray-200 dark:border-gray-600">
-      <summary className="min-h-11 cursor-pointer px-4 py-3 font-bold">
+    <details className="border-3">
+      <summary className="min-h-11 cursor-pointer px-3 py-3 font-extrabold hover:bg-gold hover:text-coal">
         {title}
       </summary>
-      <div className="space-y-3 px-4 pb-4 leading-relaxed">{children}</div>
+      <div className="space-y-3 border-t-3 p-3 leading-relaxed">{children}</div>
     </details>
   );
 }

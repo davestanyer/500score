@@ -31,58 +31,57 @@ export default function App() {
   const winner = findWinner(rounds);
 
   return (
-    <div className="min-h-dvh bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
-      <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 sm:py-8">
-        <Header
-          game={game}
-          darkMode={darkMode}
-          onToggleDarkMode={toggleDarkMode}
-          onReset={resetGame}
-          onImport={importGame}
-          onUndo={undo}
-          onRedo={redo}
-          canUndo={canUndo}
-          canRedo={canRedo}
-        />
+    <div className="mx-auto min-h-dvh max-w-6xl px-3 pb-8 pt-4 sm:px-6 sm:py-8">
+      <Header
+        game={game}
+        darkMode={darkMode}
+        onToggleDarkMode={toggleDarkMode}
+        onReset={resetGame}
+        onImport={importGame}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={canUndo}
+        canRedo={canRedo}
+      />
 
-        <main>
-          {!game ? (
-            <PlayerSetup onComplete={startGame} />
-          ) : (
-            <div className="space-y-4 sm:space-y-6">
-              <Scoreboard teams={game.teams} scores={scores} winner={winner} />
-              {winner === null && (
-                // A new key restarts the timer whenever the latest round changes.
-                <RoundTimer
-                  key={game.rounds[game.rounds.length - 1]?.id ?? 'first'}
-                />
-              )}
-              <div className="grid items-start gap-4 sm:gap-6 md:grid-cols-2">
-                <Card>
-                  <h2 className="mb-4 text-xl font-bold sm:text-2xl">
-                    New Round
-                  </h2>
-                  <BidForm
-                    teams={game.teams}
-                    submitLabel="Submit Round"
-                    onSubmit={addRound}
-                    disabled={winner !== null}
-                  />
-                </Card>
-                <ScoringReference />
-              </div>
-              {game.rounds.length > 0 && (
-                <RoundHistory
-                  rounds={game.rounds}
+      <main>
+        {!game ? (
+          <PlayerSetup onComplete={startGame} />
+        ) : (
+          <div className="space-y-6 sm:space-y-8">
+            <Scoreboard teams={game.teams} scores={scores} winner={winner} />
+            <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-[3fr_2fr]">
+              <Card
+                title="New Round"
+                aside={
+                  winner === null && (
+                    // A new key restarts the timer when the latest round changes.
+                    <RoundTimer
+                      key={rounds[rounds.length - 1]?.id ?? 'first'}
+                    />
+                  )
+                }
+              >
+                <BidForm
                   teams={game.teams}
-                  onDelete={deleteRound}
-                  onEdit={editRound}
+                  submitLabel="Submit Round"
+                  onSubmit={addRound}
+                  disabled={winner !== null}
                 />
-              )}
+              </Card>
+              <ScoringReference />
             </div>
-          )}
-        </main>
-      </div>
+            {rounds.length > 0 && (
+              <RoundHistory
+                rounds={rounds}
+                teams={game.teams}
+                onDelete={deleteRound}
+                onEdit={editRound}
+              />
+            )}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

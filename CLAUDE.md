@@ -35,7 +35,7 @@ This is a React + TypeScript card game scoring application for the "500" card ga
 - `Scoreboard` - Current scores display
 - `RoundHistory` - Past rounds with edit and delete
 - `ScoringReference` - Scoring chart and rules
-- `ui/` - Shared Button, OptionButton, Card and Modal
+- `ui/` - Shared Button, OptionButton, Card, Modal, ScoreChip and SuitIcon
 
 **Scoring System:**
 - Different card suits have different base scores (Spades: 40, Clubs: 60, etc.)
@@ -47,6 +47,17 @@ This is a React + TypeScript card game scoring application for the "500" card ga
 - Only teams and rounds are stored. Scores and the winner are always derived from the rounds; never store them
 - Saves use schema 3.0. `parseGame` must keep reading 2.0 saves
 - Game resets clear localStorage and reinitialize state
+
+## Visual Style
+
+Neo-brutalist card table. Keep new UI to these rules:
+- Colours come from the tokens in `tailwind.config.js`. `table`, `paper`, `sunk`, `ink`, `muted` and `suit` change with the theme through the variables in `src/index.css`, so `dark:` classes are not needed
+- `gold`, `coral`, `sky`, `mint` and `danger` are the same in both themes and always carry `text-coal`
+- Each team keeps its colour everywhere, from `src/constants/teamColors.ts`
+- `border-3` borders, square corners, `shadow-hard` shadows with no blur, no gradients
+- Selected options are `bg-ink text-paper`. Gold is for the main action
+- `display` (wide) is for headings and `score` (narrow) is for numbers. Both use Archivo
+- Draw suits with `SuitIcon`, never emoji
 
 ## Mobile-First Design Principles
 
